@@ -79,7 +79,7 @@ class PageFormSchema
     public static function getSEOTabFields(): array
     {
         return [
-            SEOFields::create(1, true),
+            SEOFields::create(1, true, robots: true),
         ];
     }
 

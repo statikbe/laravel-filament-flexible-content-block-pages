@@ -255,7 +255,7 @@ Create new pages through the Filament admin interface with a multi-tab form:
 - **Content Tab** - Title, slug, intro, and flexible content blocks
 - **Hero Tab** - Hero image, optional video and call-to-action buttons  
 - **Publication Tab** - Status, scheduling, and author assignment
-- **SEO Tab** - Meta tags, Open Graph, and Twitter card settings
+- **SEO Tab** - Meta tags, Open Graph, and Twitter card settings, plus toggles to hide the page from search engines (`noindex`) and to stop them following its links (`nofollow`). These set the robots meta tag only: the page stays in the sitemap. See [Robots meta tag](documentation/extending-and-customisation.md#robots-meta-tag-noindex--nofollow).
 - **Advanced Tab** - Manage the slug, publication dates, page code and undeletable toggle. 
 
 Pages use automatic slug generation from the title but can be manually overridden for custom URLs.

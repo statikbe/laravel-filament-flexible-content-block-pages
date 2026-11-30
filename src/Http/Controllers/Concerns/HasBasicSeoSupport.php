@@ -8,6 +8,7 @@ use Statikbe\FilamentFlexibleContentBlockPages\Models\Settings;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasIntroAttribute;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasPageAttributes;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasSEOAttributes;
+use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasSEORobotsAttributes;
 
 trait HasBasicSeoSupport
 {
@@ -28,6 +29,19 @@ trait HasBasicSeoSupport
 
         if ($page->seo_keywords) {
             SEOMeta::setKeywords($page->seo_keywords);
+        }
+
+        $this->setSEORobots($page);
+    }
+
+    /**
+     * Sets the robots meta tag for models with the noindex and nofollow SEO fields. When no flag is set,
+     * the robots meta tag is left untouched, so the SEOTools default from the config still applies.
+     */
+    protected function setSEORobots(object $model): void
+    {
+        if ($model instanceof HasSEORobotsAttributes && $robots = $model->getSEORobots()) {
+            SEOMeta::setRobots($robots);
         }
     }
 

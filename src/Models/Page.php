@@ -17,6 +17,7 @@ use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasAuthorAttributeTra
 use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasCodeTrait;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasDefaultContentBlocksTrait;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasHeroCallToActionsTrait;
+use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasSEORobotsAttributesTrait;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasTranslatedContentBlocksTrait;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasTranslatedHeroImageAttributesTrait;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasTranslatedHeroVideoUrlAttributeTrait;
@@ -36,12 +37,13 @@ use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasOverviewAttribute
 use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasPageAttributes;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasParent;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasSEOAttributes;
+use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasSEORobotsAttributes;
 
 /**
  * @property bool $is_undeletable
  */
 #[ObservedBy(PageObserver::class)]
-class Page extends Model implements HasCode, HasContentBlocks, HasHeroCallToActionsAttribute, HasHeroImageAttributes, HasHeroVideoAttribute, HasIntroAttribute, HasMedia, HasMediaAttributes, HasMenuLabel, HasOverviewAttributes, HasPageAttributes, HasParent, HasSEOAttributes
+class Page extends Model implements HasCode, HasContentBlocks, HasHeroCallToActionsAttribute, HasHeroImageAttributes, HasHeroVideoAttribute, HasIntroAttribute, HasMedia, HasMediaAttributes, HasMenuLabel, HasOverviewAttributes, HasPageAttributes, HasParent, HasSEOAttributes, HasSEORobotsAttributes
 {
     use HasAuthorAttributeTrait;
     use HasCodeTrait {
@@ -52,6 +54,7 @@ class Page extends Model implements HasCode, HasContentBlocks, HasHeroCallToActi
     use HasFactory;
     use HasHeroCallToActionsTrait;
     use HasPageTreeTrait;
+    use HasSEORobotsAttributesTrait;
     use HasTitleMenuLabelTrait;
     use HasTranslatedContentBlocksTrait;
     use HasTranslatedHeroImageAttributesTrait;

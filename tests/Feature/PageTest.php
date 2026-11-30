@@ -251,3 +251,22 @@ it('can check if page is published', function () {
         ->and($scheduled->isPublished())->toBeFalse()
         ->and($expired->isPublished())->toBeFalse();
 });
+
+it('mass assigns and casts the SEO robots flags', function () {
+    $page = Page::factory()->create([
+        'seo_noindex' => 1,
+        'seo_nofollow' => '0',
+    ])->fresh();
+
+    expect($page->seo_noindex)->toBeTrue()
+        ->and($page->seo_nofollow)->toBeFalse()
+        ->and($page->getSEORobots())->toBe('noindex');
+});
+
+it('defaults the SEO robots flags to false', function () {
+    $page = Page::factory()->create()->fresh();
+
+    expect($page->seo_noindex)->toBeFalse()
+        ->and($page->seo_nofollow)->toBeFalse()
+        ->and($page->getSEORobots())->toBeNull();
+});

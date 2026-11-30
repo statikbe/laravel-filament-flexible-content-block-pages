@@ -2,6 +2,7 @@
 
 namespace Statikbe\FilamentFlexibleContentBlockPages\Tests;
 
+use Artesaos\SEOTools\Providers\SEOToolsServiceProvider;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +37,7 @@ class TestCase extends Orchestra
             MediaLibraryServiceProvider::class,
             FilamentFlexibleContentBlocksServiceProvider::class,
             FilamentFlexibleContentBlockPagesServiceProvider::class,
+            SEOToolsServiceProvider::class,
         ];
 
         // spatie/laravel-sluggable v4+ ships a service provider that registers its action config.

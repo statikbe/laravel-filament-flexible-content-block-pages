@@ -43,6 +43,7 @@ class FilamentFlexibleContentBlockPagesServiceProvider extends PackageServicePro
                 'create_filament_flexible_content_block_tags_table',
                 'create_filament_flexible_content_block_menus_table',
                 'create_filament_flexible_content_block_menu_items_table',
+                'add_seo_robots_to_filament_flexible_content_block_pages_table',
             ])
             ->hasTranslations()
             ->hasCommands([
