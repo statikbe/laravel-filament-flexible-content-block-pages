@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-filament-flexible-content-block-pages` will be documented in this file.
 
+## v4.4.1 - 2026-11-30
+
+### What's Changed
+
+* Fix localised home page URL and double slash in default locale by @sten in https://github.com/statikbe/laravel-filament-flexible-content-block-pages/pull/33
+
+**Full Changelog**: https://github.com/statikbe/laravel-filament-flexible-content-block-pages/compare/4.4.0...4.4.1
+
 ## v4.4.0 - 2026-11-30
 
 ### What's Changed
@@ -22,6 +30,7 @@ All notable changes to `laravel-filament-flexible-content-block-pages` will be d
 ```bash
 php artisan vendor:publish --tag="filament-flexible-content-block-pages-migrations"
 php artisan migrate
+
 
 ```
 Without the migration, saving a page in Filament fails with an unknown column error. The website itself keeps working: missing robots columns count as off.
