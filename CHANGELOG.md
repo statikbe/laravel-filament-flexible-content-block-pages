@@ -2,6 +2,21 @@
 
 All notable changes to `laravel-filament-flexible-content-block-pages` will be documented in this file.
 
+## Unreleased
+
+- Add "Hide from search engines" (`noindex`) and "Don't follow links on this page" (`nofollow`) toggles to the page SEO tab. They render the robots meta tag; noindexed pages stay in the sitemap.
+- Require `statikbe/laravel-filament-flexible-content-blocks` ^4.4.1.
+- New migration `add_seo_robots_to_filament_flexible_content_block_pages_table` adds the `seo_noindex` and `seo_nofollow` columns to the pages table.
+
+**Upgrading:** publish and run the new migration. Already published migrations are skipped.
+
+```bash
+php artisan vendor:publish --tag="filament-flexible-content-block-pages-migrations"
+php artisan migrate
+```
+
+Without the migration, saving a page in Filament fails with an unknown column error. The website itself keeps working: missing robots columns count as off.
+
 ## v4.3.1 - 2026-11-17
 
 ### What's Changed

@@ -21,6 +21,8 @@ class PageFactory extends Factory
             'publishing_ends_at' => null,
             'seo_title' => ['en' => $this->faker->sentence(4), 'es' => $this->faker->sentence(4)],
             'seo_description' => ['en' => $this->faker->sentence(10), 'es' => $this->faker->sentence(10)],
+            'seo_noindex' => false,
+            'seo_nofollow' => false,
             'overview_title' => ['en' => $this->faker->sentence(3), 'es' => $this->faker->sentence(3)],
             'overview_description' => ['en' => $this->faker->paragraph(), 'es' => $this->faker->paragraph()],
             'content_blocks' => [],

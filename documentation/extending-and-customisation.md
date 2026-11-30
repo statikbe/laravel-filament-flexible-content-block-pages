@@ -18,6 +18,7 @@ In this document, we will explain how you can change behaviour or extend functio
          * [Extending the Page Controller](#extending-the-page-controller)
          * [Using Custom Controllers with Route Helpers](#using-custom-controllers-with-route-helpers)
          * [Extending the SEO implementation](#extending-the-seo-implementation)
+         * [Robots meta tag (noindex / nofollow)](#robots-meta-tag-noindex--nofollow)
       * [Advanced Route Configuration](#advanced-route-configuration)
          * [Custom Route Middleware](#custom-route-middleware)
          * [Route Model Binding](#route-model-binding)
@@ -353,6 +354,38 @@ class CustomSeoController extends PageController
     }
 }
 ```
+
+#### Robots meta tag (noindex / nofollow)
+
+Pages have two toggles in the SEO tab: "Hide from search engines" (`seo_noindex`) and "Don't follow
+links on this page" (`seo_nofollow`). `setBasicSEO()` calls `setSEORobots()`, which renders
+`<meta name="robots" content="noindex, nofollow">` with only the flags that are switched on. When
+neither flag is set, the robots meta tag is left alone, so the `seotools.meta.defaults.robots`
+config value still applies.
+
+The toggles only affect the robots meta tag: noindexed pages stay in the sitemap.
+
+If you use your own page model that does **not** extend `Page`, add the contract, trait and columns
+from the flexible content blocks package yourself:
+
+```php
+use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasSEORobotsAttributesTrait;
+use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasSEORobotsAttributes;
+
+class MyPage extends Model implements HasSEORobotsAttributes, /* ... */
+{
+    use HasSEORobotsAttributesTrait;
+}
+```
+
+```php
+$table->boolean('seo_noindex')->default(false);
+$table->boolean('seo_nofollow')->default(false);
+```
+
+For other models with their own controller, call `$this->setSEORobots($model)` from a controller
+that extends `AbstractSeoPageController`, and show the toggles in the form with
+`SEOFields::create(robots: true)`.
 
 ### Advanced Route Configuration
 

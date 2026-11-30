@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Statikbe\FilamentFlexibleContentBlockPages\Facades\FilamentFlexibleContentBlockPages;
+
+return new class extends Migration
+{
+    public function up()
+    {
+        Schema::table(FilamentFlexibleContentBlockPages::config()->getPagesTable(), function (Blueprint $table) {
+            $table->boolean('seo_noindex')
+                ->default(false)
+                ->after('seo_keywords');
+            $table->boolean('seo_nofollow')
+                ->default(false)
+                ->after('seo_noindex');
+        });
+    }
+
+    public function down()
+    {
+        Schema::table(FilamentFlexibleContentBlockPages::config()->getPagesTable(), function (Blueprint $table) {
+            $table->dropColumn(['seo_noindex', 'seo_nofollow']);
+        });
+    }
+};

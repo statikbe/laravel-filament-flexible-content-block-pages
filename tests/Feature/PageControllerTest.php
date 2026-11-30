@@ -1,8 +1,11 @@
 <?php
 
+use Artesaos\SEOTools\Facades\SEOMeta;
 use Statikbe\FilamentFlexibleContentBlockPages\Facades\FilamentFlexibleContentBlockPages;
 use Statikbe\FilamentFlexibleContentBlockPages\FilamentFlexibleContentBlockPagesConfig;
+use Statikbe\FilamentFlexibleContentBlockPages\Http\Controllers\AbstractSeoPageController;
 use Statikbe\FilamentFlexibleContentBlockPages\Models\Page;
+use Statikbe\FilamentFlexibleContentBlockPages\Models\Settings;
 use Statikbe\FilamentFlexibleContentBlockPages\Tests\Fixtures\CustomPage;
 
 it('resolves default page model via route binding', function () {
@@ -219,4 +222,54 @@ it('returns 404 when child page has wrong parent in URL', function () {
     $response = $this->get('/about/web-development');
 
     $response->assertStatus(404);
+});
+
+function applyBasicSeo(Page $page): void
+{
+    $controller = new class extends AbstractSeoPageController
+    {
+        public function apply(Page $page): void
+        {
+            $this->setBasicSEO($page);
+        }
+    };
+
+    $controller->apply($page);
+}
+
+it('sets the robots meta tag from the page SEO flags', function (bool $noindex, bool $nofollow, string $robots) {
+    Settings::factory()->create();
+    $page = Page::factory()->create([
+        'seo_noindex' => $noindex,
+        'seo_nofollow' => $nofollow,
+    ]);
+
+    applyBasicSeo($page);
+
+    expect(SEOMeta::generate())->toContain('<meta name="robots" content="'.$robots.'">');
+})->with([
+    'noindex' => [true, false, 'noindex'],
+    'nofollow' => [false, true, 'nofollow'],
+    'noindex and nofollow' => [true, true, 'noindex, nofollow'],
+]);
+
+it('sets no robots meta tag when no SEO robots flag is set', function () {
+    Settings::factory()->create();
+    $page = Page::factory()->create();
+
+    applyBasicSeo($page);
+
+    expect(SEOMeta::generate())->not->toContain('name="robots"');
+});
+
+it('keeps the configured SEOTools robots default when no SEO robots flag is set', function () {
+    config()->set('seotools.meta.defaults.robots', 'all');
+    app()->forgetInstance('seotools.metatags');
+    SEOMeta::clearResolvedInstances();
+    Settings::factory()->create();
+    $page = Page::factory()->create();
+
+    applyBasicSeo($page);
+
+    expect(SEOMeta::generate())->toContain('<meta name="robots" content="all">');
 });
