@@ -35,7 +35,7 @@ class LocalisedPageRouteHelper extends AbstractPageRouteHelper
     public function getUrl(Page $page, ?string $locale = null): string
     {
         if ($page->isHomePage()) {
-            return LaravelLocalization::getLocalizedUrl($locale, static::ROUTE_HOME);
+            return LaravelLocalization::getLocalizedUrl($locale, route(static::ROUTE_HOME));
         }
 
         if ($page->hasParent()) {
@@ -59,7 +59,9 @@ class LocalisedPageRouteHelper extends AbstractPageRouteHelper
 
         $ancestorSlugs[] = $page->translate('slug', $locale);
 
-        return LaravelLocalization::getLocalizedUrl($locale, route(static::ROUTE_HOME)).'/'.implode('/', $ancestorSlugs);
+        $localisedHomeUrl = LaravelLocalization::getLocalizedUrl($locale, route(static::ROUTE_HOME));
+
+        return rtrim($localisedHomeUrl, '/').'/'.implode('/', $ancestorSlugs);
     }
 
     public function getTagPageUrl(Tag $tag, ?string $locale = null): string
