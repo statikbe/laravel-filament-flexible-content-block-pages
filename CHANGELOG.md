@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-filament-flexible-content-block-pages` will be documented in this file.
 
+## v4.4.2 - 2026-12-08
+
+### What's Changed
+
+* Fix edit page button URL outside the page resource's panel by @sten in https://github.com/statikbe/laravel-filament-flexible-content-block-pages/pull/34
+
+**Full Changelog**: https://github.com/statikbe/laravel-filament-flexible-content-block-pages/compare/4.4.1...4.4.2
+
 ## v4.4.1 - 2026-11-30
 
 ### What's Changed
@@ -30,6 +38,7 @@ All notable changes to `laravel-filament-flexible-content-block-pages` will be d
 ```bash
 php artisan vendor:publish --tag="filament-flexible-content-block-pages-migrations"
 php artisan migrate
+
 
 
 ```
