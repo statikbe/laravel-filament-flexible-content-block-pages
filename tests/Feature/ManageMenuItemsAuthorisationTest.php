@@ -85,6 +85,18 @@ class TestableManageMenuItems extends ManageMenuItems
         return collect($this->getActions())->first(fn ($action) => $action->getName() === 'create')->livewire($this);
     }
 
+    public function submitCreate(array $data): void
+    {
+        $action = $this->createAction();
+        $action->evaluate($action->getActionFunction(), ['data' => $data]);
+    }
+
+    public function submitEdit(MenuItem $menuItem, array $data): void
+    {
+        $action = collect($this->getTreeActions())->first(fn ($action) => $action->getName() === 'edit');
+        $action->evaluate($action->getActionFunction(), ['record' => $menuItem, 'data' => $data]);
+    }
+
     public function editAction(MenuItem $menuItem): Action
     {
         return $this->configureEditAction(EditAction::make())->livewire($this)->record($menuItem);
@@ -158,4 +170,59 @@ it('reorders menu items with permission to update the menu', function () {
 
     expect($this->second->refresh()->order)->toBe(1)
         ->and($this->first->refresh()->order)->toBe(2);
+});
+
+describe('items of another menu', function () {
+    beforeEach(function () {
+        Gate::policy(Menu::class, AllowMenuUpdatePolicy::class);
+        $this->otherMenu = Menu::factory()->create();
+        $this->otherItem = MenuItem::factory()->forMenu($this->otherMenu)->url('https://example.com/other')->create();
+        $this->page->bootInteractWithTree();
+    });
+
+    it('does not move an edited item to another menu or parent', function () {
+        $this->page->submitEdit($this->first, [
+            'label' => 'Changed',
+            'url' => 'https://example.com/changed',
+            'menu_id' => $this->otherMenu->id,
+            'parent_id' => $this->otherItem->id,
+        ]);
+
+        $this->first->refresh();
+        expect($this->first->label)->toBe('Changed')
+            ->and($this->first->menu_id)->toBe($this->menu->id)
+            ->and($this->first->parent_id)->toBe(MenuItem::defaultParentKey());
+    });
+
+    it('does not create an item under an item of another menu', function () {
+        expect(fn () => $this->page->submitCreate([
+            'link_type' => MenuItem::LINK_TYPE_URL,
+            'label' => 'New',
+            'url' => 'https://example.com/new',
+            'parent_id' => $this->otherItem->id,
+        ]))->toThrow(HttpException::class);
+
+        expect(MenuItem::query()->count())->toBe(3);
+    });
+
+    it('creates an item under an item of the same menu', function () {
+        $this->page->submitCreate([
+            'link_type' => MenuItem::LINK_TYPE_URL,
+            'label' => 'New',
+            'url' => 'https://example.com/new',
+            'parent_id' => $this->first->id,
+        ]);
+
+        expect(MenuItem::query()->where('parent_id', $this->first->id)->where('menu_id', $this->menu->id)->count())->toBe(1);
+    });
+
+    it('does not nest items under an item of another menu', function () {
+        expect(fn () => $this->page->updateTree([
+            ['id' => $this->second->id],
+            ['id' => $this->otherItem->id, 'children' => [['id' => $this->first->id]]],
+        ]))->toThrow(HttpException::class);
+
+        expect($this->first->refresh()->parent_id)->toBe(MenuItem::defaultParentKey())
+            ->and($this->second->refresh()->order)->toBe(2);
+    });
 });

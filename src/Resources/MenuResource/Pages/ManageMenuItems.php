@@ -12,6 +12,7 @@ use Filament\Support\Enums\IconSize;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
 use SolutionForest\FilamentTree\Actions\DeleteAction;
@@ -106,9 +107,16 @@ class ManageMenuItems extends TreePage
                     'target' => '_self',
                 ])
                 ->action(function (array $data): void {
+                    // The parent comes from a hidden field, which the browser can change:
+                    $parentId = (int) ($data['parent_id'] ?? Utils::defaultParentId());
+                    if ($parentId !== (int) Utils::defaultParentId()) {
+                        $this->abortUnlessInMenu([$parentId]);
+                    }
+
                     $menuItem = FilamentFlexibleContentBlockPages::config()->getMenuItemModel();
                     $menuItem->fill($data);
                     $menuItem->menu_id = $this->menu->getKey();
+                    $menuItem->parent_id = $parentId;
                     $menuItem->save();
                 }),
         ];
@@ -133,7 +141,8 @@ class ManageMenuItems extends TreePage
                     return $data;
                 })
                 ->action(function (MenuItem $record, array $data): void {
-                    $record->fill($data);
+                    // The position in the tree is only changed by updateTree(), not by these hidden fields:
+                    $record->fill(Arr::except($data, ['menu_id', 'parent_id', 'order']));
 
                     // Ensure translatable fields are reset to null when omitted from the form:
                     $record->label = $data['label'] ?? null;
@@ -164,8 +173,32 @@ class ManageMenuItems extends TreePage
     public function updateTree(?array $list = null): array
     {
         abort_unless($this->canManageMenuItem('reorder'), 403);
+        $this->abortUnlessInMenu($this->getTreeItemIds($list ?? []));
 
         return parent::updateTree($list);
+    }
+
+    /**
+     * @param  array<int, array{id: int|string, children?: array<mixed>}>  $items
+     * @return array<int, int|string>
+     */
+    protected function getTreeItemIds(array $items): array
+    {
+        return collect($items)
+            ->flatMap(fn (array $item): array => [$item['id'], ...$this->getTreeItemIds($item['children'] ?? [])])
+            ->all();
+    }
+
+    /**
+     * Refuse ids of items that are not in this menu, so items cannot be nested under an item of another menu.
+     *
+     * @param  array<int, int|string>  $menuItemIds
+     */
+    protected function abortUnlessInMenu(array $menuItemIds): void
+    {
+        $menuItemIds = array_unique($menuItemIds);
+
+        abort_unless($this->getTreeQuery()->whereKey($menuItemIds)->count() === count($menuItemIds), 422);
     }
 
     /**
