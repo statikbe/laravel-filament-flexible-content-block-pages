@@ -3,6 +3,7 @@
 namespace Statikbe\FilamentFlexibleContentBlockPages\Resources\PageResource\Pages;
 
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,9 @@ class ManagePageTree extends TreePage
         return FilamentFlexibleContentBlockPages::config()->getPageResource();
     }
 
+    /**
+     * @return array<int, Action|ActionGroup>
+     */
     protected function getActions(): array
     {
         return [

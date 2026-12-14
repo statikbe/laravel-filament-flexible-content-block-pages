@@ -4,6 +4,7 @@ namespace Statikbe\FilamentFlexibleContentBlockPages\Resources\MenuResource\Page
 
 use Exception;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Facades\Filament;
 use Filament\Support\Contracts\ScalableIcon;
@@ -80,6 +81,9 @@ class ManageMenuItems extends TreePage
         return $breadcrumbs->toArray();
     }
 
+    /**
+     * @return array<int, Action|ActionGroup>
+     */
     protected function getActions(): array
     {
         return [
