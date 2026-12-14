@@ -2,6 +2,17 @@
 
 All notable changes to `laravel-filament-flexible-content-block-pages` will be documented in this file.
 
+## v4.5.0 - 2026-12-14
+
+### What's Changed
+
+* Fix long menu item descriptions overflowing the tree row by @sten in https://github.com/statikbe/laravel-filament-flexible-content-block-pages/pull/35
+* Authorise menu item actions through the menu by default by @sten in https://github.com/statikbe/laravel-filament-flexible-content-block-pages/pull/37
+* Keep menu items within their own menu by @sten in https://github.com/statikbe/laravel-filament-flexible-content-block-pages/pull/38
+* Fix PHPStan errors on tree page actions with filament-tree 4.0.3 by @sten in https://github.com/statikbe/laravel-filament-flexible-content-block-pages/pull/36
+
+**Full Changelog**: https://github.com/statikbe/laravel-filament-flexible-content-block-pages/compare/4.4.2...4.5.0
+
 ## v4.4.2 - 2026-12-08
 
 ### What's Changed
@@ -38,6 +49,7 @@ All notable changes to `laravel-filament-flexible-content-block-pages` will be d
 ```bash
 php artisan vendor:publish --tag="filament-flexible-content-block-pages-migrations"
 php artisan migrate
+
 
 
 
