@@ -172,7 +172,9 @@ class ManageMenuItems extends TreePage
         /** @var MenuItem $record */
         $description = $this->getMenuItemTypeDescription($record);
 
-        return new HtmlString(' &rarr; '.$description);
+        // Return a plain string: the tree view only truncates (and sanitizes) string descriptions,
+        // an HtmlString is printed as is and wraps out of the fixed-height row.
+        return '→ '.$description;
     }
 
     protected function getMenuItemTypeDescription(MenuItem $record): string
