@@ -12,6 +12,7 @@ use Filament\Support\Enums\IconSize;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
 use SolutionForest\FilamentTree\Actions\DeleteAction;
 use SolutionForest\FilamentTree\Actions\EditAction;
@@ -97,6 +98,7 @@ class ManageMenuItems extends TreePage
                 ->label(flexiblePagesTrans('menu_items.tree.add_item'))
                 ->schema($this->getFormSchema())
                 ->icon(Heroicon::Plus)
+                ->authorize(fn (): bool => $this->canManageMenuItem('create'))
                 ->fillForm(fn ($arguments) => [
                     'menu_id' => $this->menu->getKey(),
                     'parent_id' => $arguments['parent_id'] ?? Utils::defaultParentId(),
@@ -141,6 +143,45 @@ class ManageMenuItems extends TreePage
                 }),
             DeleteAction::make(),
         ];
+    }
+
+    protected function configureEditAction(EditAction $action): EditAction
+    {
+        return parent::configureEditAction($action)
+            ->authorize(fn (MenuItem $record): bool => $this->canManageMenuItem('update', $record));
+    }
+
+    protected function configureDeleteAction(DeleteAction $action): DeleteAction
+    {
+        return parent::configureDeleteAction($action)
+            ->authorize(fn (MenuItem $record): bool => $this->canManageMenuItem('delete', $record));
+    }
+
+    /**
+     * Save the order and nesting of the tree. The tree package does not authorise this itself.
+     * {@inheritDoc}
+     */
+    public function updateTree(?array $list = null): array
+    {
+        abort_unless($this->canManageMenuItem('reorder'), 403);
+
+        return parent::updateTree($list);
+    }
+
+    /**
+     * A policy for the menu item model decides when the project has one with this ability.
+     * Otherwise menu items are treated as part of their menu: who may update the menu, may manage its items.
+     */
+    protected function canManageMenuItem(string $ability, ?MenuItem $menuItem = null): bool
+    {
+        $subject = $menuItem ?? $this->getModel();
+        $policy = Gate::getPolicyFor($subject);
+
+        if ($policy && method_exists($policy, $ability)) {
+            return Gate::forUser(Filament::auth()->user())->allows($ability, $subject);
+        }
+
+        return static::getResource()::canEdit($this->menu);
     }
 
     protected function getTreeRecords()

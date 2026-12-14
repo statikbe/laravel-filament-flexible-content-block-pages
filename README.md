@@ -72,6 +72,7 @@ This package makes use of [several great open-source packages](#used-packages) t
       * [Tag Types](#tag-types)
       * [SEO Tag Pages](#seo-tag-pages)
    * [Authorisation](#authorisation)
+      * [Menu items](#menu-items)
    * [AI coding agents](#ai-coding-agents)
    * [Configuration](#configuration)
    * [Future work](#future-work)
@@ -636,6 +637,20 @@ However, authorisation can be easily implemented. There are two easy strategies:
 2. Remove the unwanted resources from the `resources` configuration.  
 3. Use a Filament authorisation library, like [Filament Shield](https://github.com/bezhanSalleh/filament-shield). 
 Shield can automatically generate policies with permissions that you can link to specific roles. 
+
+### Menu items
+
+Menu items are managed as part of their menu: by default, a user who may `update` a menu may also create, edit, delete and reorder its items. 
+You do not need a separate policy for menu items.
+
+If you want different rules, register a policy for the menu item model, e.g. in the `boot()` method of your `AppServiceProvider`:
+
+```php
+Gate::policy(\Statikbe\FilamentFlexibleContentBlockPages\Models\MenuItem::class, \App\Policies\MenuItemPolicy::class);
+```
+
+The `create`, `update`, `delete` and `reorder` methods of that policy are then used. For a method that is missing, the permission to update the menu still applies.
+Register the policy yourself: Laravel does not discover policies in your project for models of a package, and [Filament Shield](https://github.com/bezhanSalleh/filament-shield) only registers policies for models with a Filament resource, which menu items do not have.
 
 ## AI coding agents
 
