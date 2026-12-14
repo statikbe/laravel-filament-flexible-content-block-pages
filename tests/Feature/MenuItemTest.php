@@ -4,6 +4,7 @@ use SolutionForest\FilamentTree\Support\Utils;
 use Statikbe\FilamentFlexibleContentBlockPages\Models\Menu;
 use Statikbe\FilamentFlexibleContentBlockPages\Models\MenuItem;
 use Statikbe\FilamentFlexibleContentBlockPages\Models\Page;
+use Statikbe\FilamentFlexibleContentBlockPages\Resources\MenuResource\Pages\ManageMenuItems;
 
 it('can create menu item with URL type', function () {
     $menu = Menu::factory()->create();
@@ -140,4 +141,14 @@ it('returns correct morph class', function () {
     $menuItem = MenuItem::factory()->forMenu($menu)->create();
 
     expect($menuItem->getMorphClass())->toBe('filament-flexible-content-block-pages::menu-item');
+});
+
+it('describes menu items in the tree with a plain string, so the tree view can truncate it', function () {
+    $menu = Menu::factory()->create();
+    $menuItem = MenuItem::factory()->forMenu($menu)->url('https://example.com/a/very/long/path')->create();
+
+    expect((new ManageMenuItems)->getTreeRecordDescription($menuItem))
+        ->toBeString()
+        ->toStartWith('→ ')
+        ->toContain('https://example.com/a/very/long/path');
 });
