@@ -392,7 +392,14 @@ class Product extends Model implements HasMenuLabel
 **Tip:** If you are using the Flexible Content Blocks title trait in your model, you can implement `HasMenuLabel` 
 easily with [`HasTitleMenuLabelTrait`](src/Models/Concerns/HasTitleMenuLabelTrait.php).
 
-**Note:** The menu data is cached for better page load performance. The cache is cleared with model observers, when the menu is updated or deleted.
+**Note:** The menu data is cached for better page load performance, including the URL and label of each linked model.
+The cache of a menu is cleared when the menu or one of its items is saved or deleted, and when a model it links to is
+saved or deleted. For the latter, `LinkedMenuCacheObserver` observes the page model and every model in
+`menu.linkable_models`, so your linkable models need no observer for it, as long as they are in that config.
+If the URL or label of your model depends on another model, e.g. the slug of a parent, override
+`getMenuCacheDependentKeysQuery()` to also select the keys of the models of the same type that depend on it, as `Page`
+does for its children and grandchildren.
+Caches of your own that contain a rendered menu, e.g. a cached footer view, are not cleared.
 
 ### Menu seeding
 
