@@ -2,9 +2,12 @@
 
 namespace Statikbe\FilamentFlexibleContentBlockPages\Components\Data;
 
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Collection;
+use Statikbe\FilamentFlexibleContentBlockPages\Facades\FilamentFlexibleContentBlockPages;
 use Statikbe\FilamentFlexibleContentBlockPages\Models\Menu;
 use Statikbe\FilamentFlexibleContentBlockPages\Models\MenuItem;
+use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasParent;
 
 class MenuData
 {
@@ -20,14 +23,14 @@ class MenuData
         $maxDepth = $menu->getEffectiveMaxDepth();
 
         // eager load relationships:
-        $relations = ['linkable', 'linkable.parent', 'linkable.parent.parent'];
+        $relations = ['linkable' => static::eagerLoadLinkable(...)];
         $currentPath = '';
         $depth = 1;
 
         while ($depth <= $maxDepth) {
             $currentPath .= $depth === 1 ? 'children' : '.children';
             $relations[$currentPath] = function ($query) {
-                $query->visible()->ordered()->with('linkable', 'linkable.parent', 'linkable.parent.parent');
+                $query->visible()->ordered()->with(['linkable' => static::eagerLoadLinkable(...)]);
             };
             $depth++;
         }
@@ -48,5 +51,22 @@ class MenuData
             $menu->style,
             $menuItemsData,
         );
+    }
+
+    /**
+     * Page URLs contain the slugs of the parent and grandparent, so these are eager loaded for linked models with a
+     * parent. Other linkable models, e.g. tags or products, often have no parent relation.
+     */
+    protected static function eagerLoadLinkable(MorphTo $linkable): void
+    {
+        $config = FilamentFlexibleContentBlockPages::config();
+
+        $linkableModelsWithParent = collect([$config->getPageModel()::class, ...$config->getMenuLinkableModels()])
+            ->filter(fn (mixed $class) => is_string($class) && is_subclass_of($class, HasParent::class))
+            ->unique()
+            ->mapWithKeys(fn (string $class) => [$class => ['parent.parent']])
+            ->all();
+
+        $linkable->morphWith($linkableModelsWithParent);
     }
 }
