@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-filament-flexible-content-block-pages` will be documented in this file.
 
+## v4.5.2 - 2026-12-15
+
+### What's Changed
+
+* Fix menus crashing on linked models without parent relation by @sten in https://github.com/statikbe/laravel-filament-flexible-content-block-pages/pull/40
+
+**Full Changelog**: https://github.com/statikbe/laravel-filament-flexible-content-block-pages/compare/4.5.1...4.5.2
+
 ## v4.5.1 - 2026-12-15
 
 ### What's Changed
@@ -57,6 +65,7 @@ All notable changes to `laravel-filament-flexible-content-block-pages` will be d
 ```bash
 php artisan vendor:publish --tag="filament-flexible-content-block-pages-migrations"
 php artisan migrate
+
 
 
 
