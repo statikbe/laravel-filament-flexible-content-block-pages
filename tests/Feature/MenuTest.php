@@ -1,8 +1,12 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use SolutionForest\FilamentTree\Support\Utils;
+use Statikbe\FilamentFlexibleContentBlockPages\Components\Menu as MenuComponent;
 use Statikbe\FilamentFlexibleContentBlockPages\Models\Menu;
 use Statikbe\FilamentFlexibleContentBlockPages\Models\MenuItem;
+use Statikbe\FilamentFlexibleContentBlockPages\Models\Page;
+use Statikbe\FilamentFlexibleContentBlockPages\Models\Tag;
 
 it('can create a menu with code', function () {
     $menu = Menu::factory()->create([
@@ -94,4 +98,56 @@ it('returns correct morph class', function () {
     $menu = Menu::factory()->create();
 
     expect($menu->getMorphClass())->toBe('filament-flexible-content-block-pages::menu');
+});
+
+function linkMenuItemTo(MenuItem $menuItem, Tag $tag): MenuItem
+{
+    $menuItem->update([
+        'link_type' => $tag->getMorphClass(),
+        'linkable_type' => $tag->getMorphClass(),
+        'linkable_id' => $tag->getKey(),
+    ]);
+
+    return $menuItem;
+}
+
+it('renders a menu with items linking to a model without parent relation', function () {
+    $menu = Menu::factory()->create(['code' => 'header']);
+    $tag = Tag::factory()->withSlug('news')->create();
+    $page = Page::factory()->create(['slug' => ['en' => 'about', 'es' => 'sobre']]);
+    $tagItem = linkMenuItemTo(MenuItem::factory()->forMenu($menu)->create(['order' => 1]), $tag);
+    MenuItem::factory()->forMenu($menu)->linkedTo($page)->create(['order' => 2]);
+    linkMenuItemTo(MenuItem::factory()->childOf($tagItem)->create(), $tag);
+
+    $items = (new MenuComponent('header', locale: 'en'))->items;
+
+    expect($items->pluck('url')->all())->toBe([$tag->getViewUrl('en'), $page->getViewUrl('en')])
+        ->and($items->first()->children->first()->url)->toBe($tag->getViewUrl('en'));
+});
+
+it('eager loads the ancestors of linked pages to build their urls', function () {
+    $grandparent = Page::factory()->create(['slug' => ['en' => 'grandparent', 'es' => 'abuelo']]);
+    $parent = Page::factory()->childOf($grandparent)->create(['slug' => ['en' => 'parent', 'es' => 'padre']]);
+
+    $countRenderQueries = function (string $code, int $itemCount) use ($parent): int {
+        $menu = Menu::factory()->create(['code' => $code]);
+        foreach (range(1, $itemCount) as $order) {
+            $child = Page::factory()->childOf($parent)->create();
+            $item = MenuItem::factory()->forMenu($menu)->linkedTo($child)->create(['order' => $order]);
+            MenuItem::factory()->childOf($item)->linkedTo($child)->create();
+        }
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $items = (new MenuComponent($code, locale: 'en'))->items;
+        DB::disableQueryLog();
+
+        expect($items)->toHaveCount($itemCount)
+            ->and($items->first()->url)->toContain('/grandparent/parent/')
+            ->and($items->first()->children->first()->url)->toContain('/grandparent/parent/');
+
+        return count(DB::getQueryLog());
+    };
+
+    expect($countRenderQueries('three-items', 3))->toBe($countRenderQueries('one-item', 1));
 });
