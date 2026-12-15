@@ -3,6 +3,7 @@
 namespace Statikbe\FilamentFlexibleContentBlockPages\Models;
 
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
@@ -163,5 +164,22 @@ class Page extends Model implements HasCode, HasContentBlocks, HasHeroCallToActi
         if ($this->code) {
             TaggableCache::flushTag(static::getCacheTag($this->code));
         }
+    }
+
+    /**
+     * A page URL contains the slugs of its parent and grandparent, so the URLs of the children and grandchildren of
+     * this page change with it.
+     */
+    protected function getMenuCacheDependentKeysQuery(): Builder
+    {
+        $childKeys = $this->newQuery()
+            ->select($this->getKeyName())
+            ->where('parent_id', $this->getKey());
+
+        return $this->newQuery()
+            ->select($this->getKeyName())
+            ->where(fn (Builder $query) => $query
+                ->where('parent_id', $this->getKey())
+                ->orWhereIn('parent_id', $childKeys));
     }
 }

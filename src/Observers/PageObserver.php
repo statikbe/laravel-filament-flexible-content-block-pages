@@ -4,6 +4,9 @@ namespace Statikbe\FilamentFlexibleContentBlockPages\Observers;
 
 use Statikbe\FilamentFlexibleContentBlockPages\Models\Page;
 
+/**
+ * @see LinkedMenuCacheObserver also observes pages, to clear the caches of the menus linking to a page.
+ */
 class PageObserver
 {
     /**

@@ -19,6 +19,7 @@ use Statikbe\FilamentFlexibleContentBlockPages\Components\Menu;
 use Statikbe\FilamentFlexibleContentBlockPages\Components\MenuItem;
 use Statikbe\FilamentFlexibleContentBlockPages\Facades\FilamentFlexibleContentBlockPages;
 use Statikbe\FilamentFlexibleContentBlockPages\Listeners\SlugChangedListener;
+use Statikbe\FilamentFlexibleContentBlockPages\Observers\LinkedMenuCacheObserver;
 use Statikbe\FilamentFlexibleContentBlockPages\Observers\SettingsMediaObserver;
 use Statikbe\FilamentFlexibleContentBlockPages\Services\Contracts\GeneratesSitemap;
 use Statikbe\FilamentFlexibleContentBlockPages\Services\SitemapGeneratorService;
@@ -77,6 +78,9 @@ class FilamentFlexibleContentBlockPagesServiceProvider extends PackageServicePro
         // flush the settings cache when the settings media changes:
         $mediaModel = config('media-library.media_model', Media::class);
         $mediaModel::observe(SettingsMediaObserver::class);
+
+        // clear the menu caches when a model linked from a menu changes:
+        LinkedMenuCacheObserver::observeLinkableModels();
     }
 
     protected function registerPackagePublicAssetsRoute(): void
