@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-filament-flexible-content-block-pages` will be documented in this file.
 
+## v4.5.1 - 2026-12-15
+
+### What's Changed
+
+* Clear menu caches when a linked model changes by @sten in https://github.com/statikbe/laravel-filament-flexible-content-block-pages/pull/39
+
+**Full Changelog**: https://github.com/statikbe/laravel-filament-flexible-content-block-pages/compare/4.5.0...4.5.1
+
 ## v4.5.0 - 2026-12-14
 
 ### What's Changed
@@ -49,6 +57,7 @@ All notable changes to `laravel-filament-flexible-content-block-pages` will be d
 ```bash
 php artisan vendor:publish --tag="filament-flexible-content-block-pages-migrations"
 php artisan migrate
+
 
 
 
